@@ -603,6 +603,18 @@ def MultibufferMode
           "A5: gm=2,l1=2,l0c=1,ub=2.",
           "std::string", "\"\"">;
 
+def LocalMemoryPlanner : HIVMOptimizationControlOptions<
+  "Planner for static AIV UB and AIC L1/L0C storage.",
+  "mlir::hivm::LocalMemoryPlanner", "mlir::hivm::LocalMemoryPlanner::Original"
+> {
+  let additionalOptFlags = [{
+llvm::cl::values(
+  clEnumValN(mlir::hivm::LocalMemoryPlanner::Original, "original", "Use PlanMemory"),
+  clEnumValN(mlir::hivm::LocalMemoryPlanner::Greedy, "greedy", "Keep all requested slots in vector, Cube and split MIX functions")
+)
+  }];
+}
+
 def PlanMemoryStrategy : HIVMOptimizationControlOptions<
   "Plan memory strategy for storage entry reorder.",
   "mlir::hivm::PlanMemoryStrategy",

@@ -153,6 +153,9 @@ std::unique_ptr<Pass> createLowerMultiBufferCounterPass();
 std::unique_ptr<Pass>
 createPlanMemoryPass(const PlanMemoryOptions &planMemoryOption = {});
 
+std::unique_ptr<Pass>
+createGreedyPlanMemoryPass(const GreedyPlanMemoryOptions &options = {});
+
 /// Insert pool operations for a successful TCB memory-planning fallback.
 std::unique_ptr<Pass> createTcbPoolOpInsertionPass();
 

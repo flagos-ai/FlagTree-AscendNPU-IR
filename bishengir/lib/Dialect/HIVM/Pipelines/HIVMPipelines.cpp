@@ -491,7 +491,16 @@ static void hivmPostBufferizationOptimizationPipeline(
   planMemoryOption.planMemoryStrategy = hivmPipelineOptions.planMemoryStrategy;
   planMemoryOption.planMemoryUBCopyBankMode =
       hivmPipelineOptions.planMemoryUBCopyBankMode;
-  pm.addPass(createPlanMemoryPass(planMemoryOption));
+  if (hivmPipelineOptions.localMemoryPlanner == LocalMemoryPlanner::Greedy) {
+    GreedyPlanMemoryOptions options;
+    options.cubeStrategy = planMemoryOption.planMemoryStrategy;
+    options.bankConstraints = planMemoryOption.planMemoryUBCopyBankMode !=
+                              PlanMemoryUBCopyBankMode::OFF;
+    options.report = planMemoryOption.enableMemoryDisplay;
+    pm.addPass(createGreedyPlanMemoryPass(options));
+  } else {
+    pm.addPass(createPlanMemoryPass(planMemoryOption));
+  }
 
   // Lower hivm ops to loops
   pm.nest<func::FuncOp>().addPass(createHIVMLowerToLoopsPass());

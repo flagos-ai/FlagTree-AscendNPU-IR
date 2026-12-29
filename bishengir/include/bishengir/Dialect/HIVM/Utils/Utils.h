@@ -76,6 +76,8 @@ inline bool isPreAllocationEnabled(Operation *op) {
 /// type; a full/packed source view must be copied verbatim.
 bool needChannelSplit(ConvertLayoutOp op, FixpipeOp fixpipeOp);
 
+enum class LocalMemoryPlanner { Original, Greedy };
+
 /// Plan memory strategy for storage entry reorder.
 enum class PlanMemoryStrategy {
   DEFAULT,       // keep original storage entry order without sorting

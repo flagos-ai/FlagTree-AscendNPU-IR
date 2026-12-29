@@ -372,6 +372,36 @@ def VFOperandSubstitution
                            "memref::MemRefDialect", "hivm::HIVMDialect"];
 }
 
+def GreedyPlanMemory : HIVMPass<"hivm-greedy-plan-memory", "ModuleOp"> {
+  let summary = "Place static AIV UB and AIC L1/L0C buffers, preserving requested slots";
+  let constructor = "mlir::hivm::createGreedyPlanMemoryPass()";
+  let dependentDialects = ["hivm::HIVMDialect", "arith::ArithDialect"];
+  let options = [
+       Option<"cubeStrategy", "cube-strategy",
+              "::mlir::hivm::PlanMemoryStrategy",
+              "mlir::hivm::PlanMemoryStrategy::DEFAULT",
+              "Cube placement order in L1 and L0C",
+              [{::llvm::cl::values(
+               clEnumValN(mlir::hivm::PlanMemoryStrategy::DEFAULT, "default",
+                          "keep buffer generation order"),
+               clEnumValN(mlir::hivm::PlanMemoryStrategy::LARGEST_FIRST, "largest-first",
+                          "place larger slots first"))}]>,
+    Option<"order", "order", "std::string", "\"size\"",
+           "UB order: size, lifetime, degree or size-degree">,
+    Option<"placement", "placement", "std::string", "\"best-fit\"",
+           "UB placement: first-fit or best-fit">,
+    Option<"analysisOnly", "analysis-only", "bool", "false",
+           "Plan the layout without rewriting allocations">,
+    Option<"report", "report", "bool", "false", "Emit UB byte offsets and peak, and Cube allocation counts">,
+    Option<"traceStages", "trace-stages", "bool", "false",
+           "Print UB sources, lifetimes and allowed operand handoffs">,
+    Option<"disableInplace", "disable-inplace", "bool", "false",
+           "Disable optional UB handoffs without changing loop constraints">,
+    Option<"bankConstraints", "bank-constraints", "bool", "false",
+           "Reject constraints that cannot be represented by intervals">
+  ];
+}
+
 def PlanMemory : HIVMPass<"hivm-plan-memory", "ModuleOp"> {
   let summary = "Plan memory for HIVM Ops";
   let constructor = "mlir::hivm::createPlanMemoryPass()";

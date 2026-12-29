@@ -57,6 +57,14 @@ add_bishengir_dialect_library(BiShengIRHIVMTransforms
   ${PIPELINE_V2}
   ${BUFFER_POOL}
   ${PLAN_MEMORY}
+  GreedyPlanMemory/Apply.cpp
+  GreedyPlanMemory/Cube.cpp
+  GreedyPlanMemory/GreedyPlanMemory.cpp
+  GreedyPlanMemory/Inplace.cpp
+  GreedyPlanMemory/Liveness.cpp
+  GreedyPlanMemory/LocalMemoryUtils.cpp
+  GreedyPlanMemory/Placement.cpp
+  GreedyPlanMemory/Preprocess.cpp
   ${NORMALIZE}
   ${SMS_ALG_UTILS}
   ${MS_COST_MODEL_UTILS}

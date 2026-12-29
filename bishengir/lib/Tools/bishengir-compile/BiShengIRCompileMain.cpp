@@ -335,13 +335,18 @@ bishengir::runBiShengIRPipeline(ModuleOp mod,
   }
 
   RetriablePassManager retriablePm(config, ctx);
-  if (config.getEnableTritonKernelCompile()) {
+  // Greedy plans a single pipeline configuration. Overflow retries can turn
+  // off code motion or multi-buffering, and tuning retries change HFusion.
+  const bool allowRetry = config.getLocalMemoryPlanner() ==
+                          mlir::hivm::LocalMemoryPlanner::Original;
+  if (allowRetry && config.getEnableTritonKernelCompile()) {
     retriablePm.addPolicy(std::make_unique<UbOverflowRetryPolicy>());
     retriablePm.addPolicy(std::make_unique<CbufOverflowRetryPolicy>());
     retriablePm.addPolicy(std::make_unique<CcOverflowRetryPolicy>());
   }
 
-  if (config.getEnableTuningMode() && !config.getEnableTritonKernelCompile()) {
+  if (allowRetry && config.getEnableTuningMode() &&
+      !config.getEnableTritonKernelCompile()) {
     retriablePm.addPolicy(std::make_unique<TuningRetryPolicy>());
   }
 
